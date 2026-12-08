@@ -4,7 +4,7 @@
   "kind": "effect",
   "style": "distortion",
   "family": "Drive",
-  "tags": ["harmonics", "saturation", "exciter", "mid-side", "circuit-bent", "analog-modelling"],
+  "tags": ["saturation", "exciter", "fet", "stereo", "circuit-bent", "analog-modeling"],
   "clap": ["audio-effect", "distortion", "stereo"],
   "vst3": "Fx|Distortion"
 }
