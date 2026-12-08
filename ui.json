@@ -1,0 +1,19 @@
+{
+  "kit": { "theme": "amber" },
+  "qlinkGroups": "rows",
+  "pages": [
+    {
+      "name": "MAIN",
+      "controls": [
+        { "param": "2nd Drive", "widget": "knob" },
+        { "param": "2nd Level", "widget": "knob" },
+        { "param": "2nd Shape", "widget": "knob" },
+        { "param": "Mix",       "widget": "knob" },
+        { "param": "3rd Drive", "widget": "knob" },
+        { "param": "3rd Level", "widget": "knob" },
+        { "param": "3rd Shape", "widget": "knob" },
+        { "param": "Output",    "widget": "knob" }
+      ]
+    }
+  ]
+}
