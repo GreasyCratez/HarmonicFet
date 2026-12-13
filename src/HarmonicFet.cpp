@@ -13,10 +13,11 @@
 // Threads (1.2.0 crash hardening, see docs/DESIGN.md): the MPC calls prepare() and reset() from its UI thread while
 // process() runs, and the framework may also run a lazy prepare() on the audio thread. So prepare() and reset() only
 // leave a note in two atomics; process() applies them at the start of the next block, on the audio thread. Nothing
-// else touches DSP state from outside process(). No allocation after the constructor, no host calls, no threads, no
+// else touches DSP state from outside process(). No allocation after the constructor, no host calls (except the burst after a preset pick, gc_preset_report.h), no threads, no
 // logging in process().
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "hfet_engine.h"
 
 #include <atomic>
@@ -162,7 +163,7 @@ private:
         info.name         = "HarmonicFet";
         info.vendor       = "GreasyCratez";                     // == plugin.json "manufacturer"
         info.uniqueId     = MPC_FOURCC('G', 'f', '9', 'X');     // == plugin.json "uid" (kept from Twin Harmonic)
-        info.version      = 1200;
+        info.version      = 12010;
         info.isInstrument = false;
         info.numInputs    = 2;
         info.numOutputs   = 2;
@@ -231,4 +232,4 @@ private:
     std::atomic<bool>  resetPending_{true};
 };
 
-MPC_PLUGIN_ENTRY(HarmonicFet)
+GC_PLUGIN_ENTRY(HarmonicFet)

@@ -15,7 +15,7 @@ untouched dry signal.
 
 ![MAIN](docs/screenshots/harmonicfet.png)
 
-HarmonicFet 1.2.0 is **Twin Harmonic** renamed and reworked: same plugin id, same parameters, same programs. It has
+HarmonicFet 1.2.1 is **Twin Harmonic** renamed and reworked: same plugin id, same parameters, same programs. It has
 been tested on a computer only so far (see [What is verified](#what-is-verified-and-what-is-not)).
 
 ## Install
@@ -161,6 +161,7 @@ tools/check_sanitizers.sh        # macOS / Linux: DSP tests and the end-to-end s
 
 ## Changes
 
+* **1.2.1** (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **1.2.0** Renamed Twin Harmonic -> HarmonicFet (same id, parameters and programs). Crash hardening: the MPC's
   screen thread no longer touches the audio state, a real tail length, bad values heal themselves (see
   [docs/DESIGN.md](docs/DESIGN.md)). New skin modelled on the hardware's front panel, Q-Links in rows. BENT page:
