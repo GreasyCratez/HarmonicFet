@@ -40,7 +40,6 @@ import bent_spec   # noqa: E402  (also adds the orange mask and the tuning-fork 
 
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
-FONT_MARKER = os.path.join(HERE, "fonts", "SedgwickAve-Regular.ttf")
 
 # ------------------------------------------------------------------------------------------------------------------
 # Parameters: a mirror of src/HarmonicFet.cpp (checked against build/params.json)
@@ -444,6 +443,40 @@ def section_box(d, x0, y0, x1, y1):
     d.rounded_rectangle([x0 * BS, y0 * BS, x1 * BS, y1 * BS], radius=14 * BS, outline=rgba(LINE), width=int(2.4 * BS))
 
 
+_GREASY = None
+
+
+def greasy_alpha(w=None, h=None):
+    """The Greasy.wtf logo (dripping Greasy script and the .wtf crate) as an L mask, w pixels wide or h tall. It comes
+    from greasy_wtf.png beside this file, so the panel shows through the crate's lattice."""
+    global _GREASY
+    if _GREASY is None:
+        _GREASY = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "greasy_wtf.png")).convert("L")
+    if h is None:
+        h = w * _GREASY.height / _GREASY.width
+    h = max(1, int(round(h)))
+    w = max(1, int(round(_GREASY.width * h / _GREASY.height)))
+    return _GREASY.resize((w, h), Image.LANCZOS)
+
+
+def greasy_mark(im, x, y, h, col, a=255, anchor="lt"):
+    """Our mark, the Greasy.wtf logo, h pixels tall in one ink col, laid on im (RGB or RGBA). anchor is two letters,
+    l/m/r then t/m/b, for the point x, y. Returns the box it took (x0, y0, w, h)."""
+    m = greasy_alpha(h=h)
+    w, h = m.size
+    if a < 255:
+        m = m.point(lambda v: v * a // 255)
+    x0 = int(round(x - {"l": 0, "m": w / 2, "r": w}[anchor[0]]))
+    y0 = int(round(y - {"t": 0, "m": h / 2, "b": h}[anchor[1]]))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", (w, h), tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, (x0, y0))
+    else:
+        im.paste(tuple(col[:3]), (x0, y0, x0 + w, y0 + h), m)
+    return x0, y0, w, h
+
+
 def print_text(d, xy, text, size, fill=INK, path=FONT_SEMI, anchor="mm", track=0.0):
     f = font(path, size * BS)
     if not track:
@@ -552,10 +585,8 @@ def draw_main():
             im.alpha_composite(lamp, ((lpx - 40) * BS, (lpy - 40) * BS))
             d = ImageDraw.Draw(im)
             print_text(d, (lpx, y0 + 170), "Power", 14, INK_SOFT, FONT_MED)
-            sig = layer(200 * BS, 60 * BS)
-            ImageDraw.Draw(sig).text((100 * BS, 30 * BS), "GreasyCratez", font=font(FONT_MARKER, 22 * BS), fill=rgba(INK), anchor="mm")
-            sig = sig.rotate(4, resample=Image.BICUBIC)
-            im.alpha_composite(sig, ((lx0 + 128 - 100) * BS, (y0 + 148 - 30) * BS))
+            # our mark beside the lamp: the Greasy.wtf logo
+            greasy_mark(im, (lx0 + 128) * BS, (y0 + 146) * BS, 38 * BS, INK, anchor="mm")
             d = ImageDraw.Draw(im)
             colw = (rx1 - rx0) // 3
             for k, cap in enumerate(("Path", "Stereo", "Quality")):
