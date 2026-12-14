@@ -40,7 +40,6 @@ import bent_spec   # noqa: E402  (also adds the orange mask and the tuning-fork 
 
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
-FONT_MARKER = os.path.join(HERE, "fonts", "SedgwickAve-Regular.ttf")
 
 # ------------------------------------------------------------------------------------------------------------------
 # Parameters: a mirror of src/HarmonicFet.cpp (checked against build/params.json)
@@ -444,6 +443,31 @@ def section_box(d, x0, y0, x1, y1):
     d.rounded_rectangle([x0 * BS, y0 * BS, x1 * BS, y1 * BS], radius=14 * BS, outline=rgba(LINE), width=int(2.4 * BS))
 
 
+def crate_mark(im, x, y, s, col, a=255):
+    """Our mark's record crate, filled: two sleeves standing in a slatted crate with a hand hole. Top left at x, y; it
+    is 32 x 30 units of s pixels. Drawn at 4 x into a mask and laid on im (RGB or RGBA) in col."""
+    k = 4
+    u = s * k
+    w, h = int(32 * u) + k, int(30 * u) + k
+    m = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(m)
+    md.rectangle([6 * u, 0, 26 * u, 6 * u], fill=255)                                     # the sleeves
+    md.rectangle([2 * u, 4 * u, 30 * u, 10 * u], fill=255)
+    md.rectangle([0, 9 * u, 32 * u, 30 * u], fill=255)                                     # the crate
+    for j in range(3):
+        md.rectangle([3 * u, (13 + j * 6) * u, 29 * u, (14.5 + j * 6) * u], fill=0)         # slats
+    md.rounded_rectangle([11 * u, 11 * u, 21 * u, 14 * u], radius=u, fill=0)              # hand hole
+    m = m.resize((max(1, w // k), max(1, h // k)), Image.LANCZOS)
+    m = m.point(lambda v: v * a // 255)
+    pos = (int(round(x)), int(round(y)))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", m.size, tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, pos)
+    else:
+        im.paste(tuple(col[:3]), pos + (pos[0] + m.width, pos[1] + m.height), m)
+
+
 def print_text(d, xy, text, size, fill=INK, path=FONT_SEMI, anchor="mm", track=0.0):
     f = font(path, size * BS)
     if not track:
@@ -552,11 +576,11 @@ def draw_main():
             im.alpha_composite(lamp, ((lpx - 40) * BS, (lpy - 40) * BS))
             d = ImageDraw.Draw(im)
             print_text(d, (lpx, y0 + 170), "Power", 14, INK_SOFT, FONT_MED)
-            sig = layer(200 * BS, 60 * BS)
-            ImageDraw.Draw(sig).text((100 * BS, 30 * BS), "GreasyCratez", font=font(FONT_MARKER, 22 * BS), fill=rgba(INK), anchor="mm")
-            sig = sig.rotate(4, resample=Image.BICUBIC)
-            im.alpha_composite(sig, ((lx0 + 128 - 100) * BS, (y0 + 148 - 30) * BS))
+            # our mark beside the lamp: the crate over GREASYCRATEZ
+            cs = 0.66
+            crate_mark(im, (lx0 + 128 - 16 * cs) * BS, (y0 + 124) * BS, cs * BS, INK)
             d = ImageDraw.Draw(im)
+            print_text(d, (lx0 + 128, y0 + 160), "GREASYCRATEZ", 14, INK, FONT_SEMI, track=1.4)
             colw = (rx1 - rx0) // 3
             for k, cap in enumerate(("Path", "Stereo", "Quality")):
                 print_text(d, (rx0 + colw / 2 + colw * k, y0 + 168), cap, 17)
