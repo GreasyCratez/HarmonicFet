@@ -161,6 +161,7 @@ tools/check_sanitizers.sh        # macOS / Linux: DSP tests and the end-to-end s
 
 ## Changes
 
+* **1.2.2** (2026-12-14): the Greasy.wtf mark replaces the old logo on the panel; refreshed screenshot. Sound and parameters unchanged.
 * **1.2.1** (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **1.2.0** Renamed Twin Harmonic -> HarmonicFet (same id, parameters and programs). Crash hardening: the MPC's
   screen thread no longer touches the audio state, a real tail length, bad values heal themselves (see
